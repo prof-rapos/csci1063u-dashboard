@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSCI 1063U Course Dashboard - Winter 2027</title>
+    <style>
+		* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', 'Consolas', monospace;
+            line-height: 1.6;
+            color: #ffffff;
+            background: #0a0a0a;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,100,0.03) 2px, rgba(0,255,100,0.03) 4px),
+                linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border-radius: 2px;
+            box-shadow: 0 0 40px rgba(0,255,100,0.2), inset 0 0 100px rgba(0,0,0,0.5);
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #00ff66;
+            padding: 40px;
+            text-align: center;
+            border-bottom: 2px solid #00ff66;
+            text-shadow: 0 0 10px rgba(0,255,100,0.5);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        nav {
+            background: #0f0f0f;
+            padding: 20px 40px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            background: #1a1a1a;
+            border: 1px solid #00ff66;
+            color: #00ff66;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 5px rgba(0,255,100,0.2);
+        }
+        
+        .nav-btn:hover {
+            background: #00ff66;
+            color: #0a0a0a;
+            box-shadow: 0 0 15px rgba(0,255,100,0.6);
+        }
+        
+        .nav-btn.active {
+            background: #00ff66;
+            color: #0a0a0a;
+            box-shadow: 0 0 15px rgba(0,255,100,0.6);
+        }
+        
+        .content {
+            padding: 40px;
+            background: #0f0f0f;
+        }
+        
+        .session-card, .lab-card {
+            background: #1a1a1a;
+            border-left: 3px solid #00ff66;
+            border-right: 1px solid #2a2a2a;
+            border-top: 1px solid #2a2a2a;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .session-card:hover, .lab-card:hover {
+            box-shadow: 0 0 20px rgba(0,255,100,0.3);
+            transform: translateX(5px);
+            border-left-width: 5px;
+        }
+        
+        .session-header, .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .session-title, .lab-title {
+            font-size: 1.5em;
+            color: #00ff66;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .session-date {
+            background: #00ff66;
+            color: #0a0a0a;
+            padding: 5px 15px;
+            border-radius: 0;
+            font-size: 0.9em;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        
+        .session-details, .lab-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .session-details.expanded, .lab-details.expanded {
+            display: block;
+        }
+        
+        .section {
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section ul {
+            list-style-position: inside;
+            margin-left: 10px;
+        }
+        
+        .section li {
+            margin-bottom: 8px;
+            line-height: 1.8;
+            color: #ffffff;
+        }
+        
+        .resource-links {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 0;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a2a;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .resource-links h3 {
+            color: #00ff66;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .resource-links a {
+            color: #00ff66;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 0;
+            transition: all 0.3s;
+            border-left: 2px solid transparent;
+        }
+        
+        .resource-links a:hover {
+            background: rgba(0,255,100,0.1);
+            border-left: 2px solid #00ff66;
+            padding-left: 15px;
+        }
+        
+        .grading {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 0;
+            border-left: 4px solid #ff9500;
+            border-right: 1px solid #2a2a2a;
+            border-top: 1px solid #2a2a2a;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        
+        .grading h4 {
+            color: #ff9500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .expand-all-btn {
+            padding: 10px 20px;
+            background: #1a1a1a;
+            color: #00ff66;
+            border: 1px solid #00ff66;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 0 5px rgba(0,255,100,0.2);
+        }
+        
+        .expand-all-btn:hover {
+            background: #00ff66;
+            color: #0a0a0a;
+            box-shadow: 0 0 15px rgba(0,255,100,0.6);
+        }
+        
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        .deliverable-tag {
+            background: #ff0000;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 0;
+            font-size: 0.5em;
+            margin-left: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(255,0,85,0.5);
+        }
+
+        .guest-tag {
+			background: #ff00ff;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 0;
+            font-size: 0.5em;
+            margin-left: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(255,0,255,0.5);
+        }
+
+        .draft-tag {
+            background: #ffd400;
+            color: #0a0a0a;
+            padding: 3px 10px;
+            border-radius: 0;
+            font-size: 0.5em;
+            margin-left: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .activity-tag {
+			background: #0000ff;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 0;
+            font-size: 0.5em;
+            margin-left: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(0,0,255,0.5);
+        }
+		
+		.tg {
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: 100%;
+            background: #1a1a1a;
+            font-family: 'Courier New', 'Consolas', monospace;
+            color: #e0e0e0;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 0 20px rgba(0,255,100,0.2);
+        }
+        
+        .tg td {
+            border-color: #2a2a2a;
+            border-style: solid;
+            border-width: 1px;
+            font-size: 14px;
+            overflow: hidden;
+            padding: 12px 15px;
+            word-break: normal;
+        }
+        
+        .tg th {
+            border-color: #00ff66;
+            border-style: solid;
+            border-width: 1px;
+            font-size: 14px;
+            font-weight: bold;
+            overflow: hidden;
+            padding: 12px 15px;
+            word-break: normal;
+            background: #0f0f0f;
+            color: #00ff66;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+        
+        .tg .tg-2b7s {
+            text-align: right;
+            vertical-align: middle;
+        }
+        
+        .tg .tg-u84o {
+            font-weight: bold;
+            text-align: left;
+            vertical-align: middle;
+            color: #00ff66;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .tg .tg-7zrl {
+            text-align: left;
+            vertical-align: middle;
+        }
+        
+        .tg .tg-0lax {
+            text-align: left;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+        
+        .tg tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .tg tbody tr:hover {
+            background: rgba(0,255,100,0.05);
+        }
+        
+        .tg .total-row {
+            background: #0f0f0f;
+            font-weight: bold;
+            color: #00ff66;
+            border-top: 2px solid #00ff66;
+        }
+        
+        .tg .points-cell {
+            color: #ff9500;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CSCI 1063U - Computer Programming Project</h1>
+            <p>Winter 2027 | Robotics Project | Professional Development | Independent Lab Work</p>
+        </header>
+        
+        <nav id="nav"></nav>
+        
+        <div class="content">
+            <div id="resources-view" class="view">
+                <div class="resource-links">
+                    <h3>🔗 Essential Resources</h3>
+					<h4>Course Syllabus</h4>
+					<a href="https://docs.google.com/document/d/1TPN3j2m2acZnXA2xoVwDEP9_2mPrYyokOesjfb6yVWI/edit?usp=sharing" target="_blank">📚 CSCI 1063U Course Syllabus (Winter 2027)</a>
+					<h4>Starter Code</h4>
+					<a href="RobotBase1063.ino" download="RobotBase1063.ino">📟 Download Sample Starter Code for Course Robots</a>
+                    <h4>Arduino / C++ Environment</h4>
+                    <a href="https://www.arduino.cc/en/software" target="_blank">📦 Arduino IDE (official)</a>
+                    <a href="https://www.elegoo.com/pages/arduino-kits-support-files" target="_blank">🤖 ELEGOO UNO R3 Documentation</a>
+                    <a href="https://www.arduino.cc/reference/en/" target="_blank">📖 Arduino Language Reference</a>
+                    
+                    <h4 style="margin-top: 20px;">Debugging & Observation</h4>
+                    <a href="https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-monitor/" target="_blank">🔍 Serial Monitor Basics</a>
+                    
+                    <p style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 6px; color: #856404;">
+                        <strong>💡 Key Debugging Tip:</strong> "If you're confused about what your robot is doing, print numbers."
+                    </p>
+
+					
+					
+                </div>
+
+            </div>
+            
+            <div id="robotics-view" class="view active">                
+                <div class="section">
+                    <h3>⏱️ Standard Session Structure (80 minutes)</h3>
+                    <ul>
+                        <li style="margin-bottom: 0px;"><strong>5 min:</strong> Arrival & Setup</li>
+                        <li style="margin-bottom: 0px;"><strong>10 min:</strong> Guided Front-Matter</li>
+                        <li style="margin-bottom: 0px;"><strong>55 min:</strong> Exploration & Build</li>
+                        <li style="margin-bottom: 0px;"><strong>10 min:</strong> Regroup & Preview</li>
+                    </ul>
+                </div>
+                <button class="expand-all-btn" onclick="toggleAllSessions()">Expand All Sessions</button>
+                <div id="robotics-sessions"></div>
+            </div>
+            
+            <div id="labs-view" class="view">
+                <div class="section" style="background: #696969; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <h3>📊 Personal Systems Dashboard Project</h3>
+                    <p><strong>Description:</strong> Design and implement a graphical application that visualizes, tracks, or simulates something meaningful to you.</p>
+                    <h4 style="margin-top: 15px;">Requirements:</h4>
+                    <ul>
+                        <li>Graphical interface (any framework)</li>
+                        <li>Local data persistence</li>
+                        <li>Modular project structure</li>
+                        <li>Version-controlled from Lab 1</li>
+                        <li>Same project used for all labs</li>
+                    </ul>
+                </div>
+                
+                <button class="expand-all-btn" onclick="toggleAllLabs()">Expand All Labs</button>
+                <div id="labs-list"></div>
+            </div>
+			
+			<div id="grades-view" class="view">
+                <div id="grades-table">
+					<table class="tg">
+						<thead>
+							<tr>
+								<th class="tg-u84o" colspan="2">Deliverable</th>
+								<th class="tg-u84o">Submission</th>
+								<th class="tg-u84o">Points</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="tg-0lax">Labs</td>
+								<td class="tg-7zrl">Hands-On Labs (11 labs, 4% each, drop lowest)</td>
+								<td class="tg-2b7s">Every Monday, Weeks 2-12</td>
+								<td class="tg-2b7s points-cell">40</td>
+							</tr>
+							<tr>
+								<td class="tg-0lax">Reflections</td>
+								<td class="tg-7zrl">Guest Speaker Reflections (4 reflections, 2.5% each)</td>
+								<td class="tg-2b7s">Jan 27, Feb 24, Mar 17, Apr 2</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr>
+								<td class="tg-0lax">Checkpoints</td>
+								<td class="tg-7zrl">In Class Activities to Assess Progress</td>
+								<td class="tg-2b7s">Most Lectures</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr>
+								<td class="tg-0lax" rowspan="3">Project Deliverables</td>
+								<td class="tg-7zrl">Phase 1: Simple Course Navigation</td>
+								<td class="tg-2b7s">Feb 12</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr>
+								<td class="tg-7zrl">Phase 2: Customized Autonomous Robot</td>
+								<td class="tg-2b7s">March 19</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr>
+								<td class="tg-7zrl">Phase 3: Executable Testing</td>
+								<td class="tg-2b7s">April 9</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr>
+								<td class="tg-0lax">Final Delivery</td>
+								<td class="tg-7zrl">Phase 4: Robotics Competition</td>
+								<td class="tg-2b7s">Exam Period</td>
+								<td class="tg-2b7s points-cell">10</td>
+							</tr>
+							<tr class="total-row">
+								<td colspan="3">Total</td>
+								<td class="tg-2b7s" style="color: #00ff66;">100</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="course-data.js"></script>
+    <script>
+        function initNav() {
+            const nav = document.getElementById('nav');
+            const views = ['Class Sessions', 'Labs', 'Course Grading', 'Resources'];
+            const viewIds = ['robotics-view', 'labs-view', 'grades-view', 'resources-view'];
+            
+            views.forEach((view, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn' + (index === 0 ? ' active' : '');
+                btn.textContent = view;
+                btn.onclick = () => switchView(viewIds[index], btn);
+                nav.appendChild(btn);
+            });
+        }
+
+        function switchView(viewId, clickedBtn) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            clickedBtn.classList.add('active');
+        }
+
+        function renderSessions() {
+            const container = document.getElementById('robotics-sessions');
+            courseData.sessions.forEach((session, index) => {
+                const card = document.createElement('div');
+                card.className = 'session-card';
+                
+                const header = document.createElement('div');
+                header.className = 'session-header';
+                header.onclick = () => toggleSession(index);
+                
+                const titleDiv = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'session-title';
+                title.innerHTML = session.title + (session.isDeliverable ? '<span class="deliverable-tag">DELIVERABLE</span>' : '') 
+					+ (session.isGuest ? '<span class="guest-tag">GUEST SPEAKER</span>' : '')
+					+ (session.isActivity ? '<span class="activity-tag">CLASS ACTIVITY</span>' : '')
+					+ (session.isDraft ? '<span class="draft-tag">DRAFT</span>' : '');
+                titleDiv.appendChild(title);
+                
+                if (session.subtitle) {
+                    const subtitle = document.createElement('div');
+                    subtitle.style.color = '#fff';
+                    subtitle.style.fontSize = '0.9em';
+                    subtitle.textContent = session.subtitle;
+                    titleDiv.appendChild(subtitle);
+                }
+                
+                const date = document.createElement('div');
+                date.className = 'session-date';
+                date.textContent = session.date;
+                
+                header.appendChild(titleDiv);
+                header.appendChild(date);
+                card.appendChild(header);
+                
+                const details = document.createElement('div');
+                details.className = 'session-details';
+                details.id = `session-${index}`;
+                
+                if (session.frontMatter) {
+                    const section = document.createElement('div');
+                    section.className = 'section';
+                    section.innerHTML = '<h3>📋 Front-Matter</h3>';
+                    const ul = document.createElement('ul');
+                    session.frontMatter.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        ul.appendChild(li);
+                    });
+                    section.appendChild(ul);
+                    details.appendChild(section);
+                }
+                
+                if (session.activity) {
+                    const section = document.createElement('div');
+                    section.className = 'section';
+                    section.innerHTML = '<h3>🔨 Exploration & Build</h3>';
+                    const ul = document.createElement('ul');
+                    session.activity.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        ul.appendChild(li);
+                    });
+                    section.appendChild(ul);
+                    details.appendChild(section);
+                }
+                
+                if (session.regroup) {
+                    const section = document.createElement('div');
+                    section.className = 'section';
+                    section.innerHTML = '<h3>🔄 Regroup</h3>';
+                    const ul = document.createElement('ul');
+                    session.regroup.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        ul.appendChild(li);
+                    });
+                    section.appendChild(ul);
+                    details.appendChild(section);
+                }
+                
+                card.appendChild(details);
+                container.appendChild(card);
+            });
+        }
+
+        function renderLabs() {
+            const container = document.getElementById('labs-list');
+            courseData.labs.forEach((lab, index) => {
+                const card = document.createElement('div');
+                card.className = 'lab-card';
+                
+                const header = document.createElement('div');
+                header.className = 'lab-header';
+                header.onclick = () => toggleLab(index);
+                
+                const title = document.createElement('div');
+                title.className = 'lab-title';
+                title.textContent = `Lab ${lab.number}: ${lab.title}`;
+                header.appendChild(title);
+                if (lab.date) {
+                    const date = document.createElement('div');
+                    date.className = 'session-date';
+                    date.textContent = lab.date;
+                    header.appendChild(date);
+                }
+                card.appendChild(header);
+                
+                const details = document.createElement('div');
+                details.className = 'lab-details';
+                details.id = `lab-${index}`;
+                
+                details.innerHTML = `
+                    <div class="section">
+                        <h3>🎯 Objective</h3>
+                        <p>${lab.objective}</p>
+                    </div>
+                    <div class="section">
+                        <h3>📦 Deliverables</h3>
+                        <ul>${lab.deliverables.map(d => `<li>${d}</li>`).join('')}</ul>
+                    </div>
+                    <div class="grading">
+                        <h4>📊 Grading (${lab.grading.points} points${lab.grading.weight ? `, worth ${lab.grading.weight}% of final grade` : ''})</h4>
+                        <ul style="padding-left: 15px;">${lab.grading.criteria.map(c => `<li>${c}</li>`).join('')}</ul>
+                    </div>
+                    ${lab.pitfalls ? `<div class="section"><h3>⚠️ Common Pitfalls</h3><ul>${lab.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>` : ''}
+                    <div class="section">
+                        <h3>💡 Expectations</h3>
+                        <p><strong>Minimum:</strong> ${lab.guidance[0]}</p>
+						<p><strong>Strong:</strong> ${lab.guidance[1]}</p>
+                    </div>
+                `;
+                
+                card.appendChild(details);
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSession(index) {
+            document.getElementById(`session-${index}`).classList.toggle('expanded');
+        }
+
+        function toggleLab(index) {
+            document.getElementById(`lab-${index}`).classList.toggle('expanded');
+        }
+
+        function toggleAllSessions() {
+            const allDetails = document.querySelectorAll('.session-details');
+            const anyExpanded = Array.from(allDetails).some(d => d.classList.contains('expanded'));
+            allDetails.forEach(d => anyExpanded ? d.classList.remove('expanded') : d.classList.add('expanded'));
+            event.target.textContent = anyExpanded ? 'Expand All Sessions' : 'Collapse All Sessions';
+        }
+
+        function toggleAllLabs() {
+            const allDetails = document.querySelectorAll('.lab-details');
+            const anyExpanded = Array.from(allDetails).some(d => d.classList.contains('expanded'));
+            allDetails.forEach(d => anyExpanded ? d.classList.remove('expanded') : d.classList.add('expanded'));
+            event.target.textContent = anyExpanded ? 'Expand All Labs' : 'Collapse All Labs';
+        }
+
+        window.onload = function() {
+            initNav();
+            renderSessions();
+            renderLabs();
+        };
+    </script>
+</body>
+</html>
