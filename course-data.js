@@ -168,15 +168,16 @@ const courseData = {
             subtitle: "Simple Course Navigation",
             isDeliverable: true,
             frontMatter: [
+                "Phase 1: your robot autonomously solves the maze, from various starting positions",
                 '"Today is not about speed. It\'s about repeatability."',
-                "Simple course, multiple attempts allowed",
-                "Success = completes course, Robust = completes it more than once"
+                "Grading: 5 pts first solve, 2 pts second solve, 1 pt third solve, 1 pt video, 1 pt code quality"
             ],
             activity: [
                 "Return to own robot and code",
-                "Run the course, iterate between attempts",
-                "Does robot recover from small errors?",
-                "Do changes improve or worsen behavior?"
+                "Run the maze from different starting positions, iterating between attempts",
+                "Does robot recover from small errors? Do changes improve or worsen behavior?",
+                "After class: record a video of your robot navigating a similar maze of your own construction",
+                "Submit your complete maze-solving code, the video, and any other documentation you feel is necessary"
             ],
             regroup: ["What failed most often?", "What 'fixes' caused new problems?"]
         },
